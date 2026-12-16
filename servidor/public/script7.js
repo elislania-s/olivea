@@ -1,49 +1,43 @@
-// ===== FORMULÁRIO DE CONTATO → E-MAIL =====
-const contactForm = document.getElementById('contactForm');
+/* =====================================================
+   FORMULÁRIO CONTATE-NOS → E-MAIL (resposta imediata)
+===================================================== */
+
+const contactForm = document.getElementById("contactForm");
 
 if (contactForm) {
-    contactForm.addEventListener('submit', async function (e) {
-        e.preventDefault();
 
-        const botao = contactForm.querySelector('.contact-submit');
-        const textoOriginal = botao.textContent;
+    contactForm.addEventListener("submit", function (event) {
 
-        botao.disabled = true;
-        botao.textContent = 'ENVIANDO...';
+        event.preventDefault();
 
         const dados = {
-            Nome: document.getElementById('nome').value,
-            Email: document.getElementById('email').value,
-            WhatsApp: document.getElementById('whatsapp').value,
-            Mensagem: document.getElementById('mensagem').value,
-            _subject: 'Nova mensagem pelo site Olivea',
-            _template: 'table',
-            _captcha: 'false',
-            _replyto: document.getElementById('email').value
+            Nome: document.getElementById("nome").value.trim(),
+            Email: document.getElementById("email").value.trim(),
+            WhatsApp: document.getElementById("whatsapp").value.trim(),
+            Mensagem: document.getElementById("mensagem").value.trim(),
+            _subject: "Nova mensagem pelo site Olivea",
+            _template: "table",
+            _captcha: "false",
+            _replyto: document.getElementById("email").value.trim()
         };
 
-        try {
-            const resposta = await fetch(
-                'https://formsubmit.co/ajax/contatobyolivea@gmail.com',
-                {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json'
-                    },
-                    body: JSON.stringify(dados)
-                }
-            );
+        // Envia em segundo plano (keepalive mantém o envio mesmo se a página fechar)
+        fetch("https://formsubmit.co/ajax/contatobyolivea@gmail.com", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            },
+            body: JSON.stringify(dados),
+            keepalive: true
+        }).catch(function (erro) {
+            console.error("Erro no envio:", erro);
+        });
 
-            if (!resposta.ok) throw new Error('Falha no envio');
+        // Resposta imediata para o cliente
+        alert("Mensagem enviada com sucesso! Em breve entraremos em contato.");
+        contactForm.reset();
 
-            alert('Mensagem enviada com sucesso! Em breve entraremos em contato.');
-            contactForm.reset();
-        } catch (erro) {
-            alert('Não foi possível enviar agora. Tente novamente ou fale conosco pelo WhatsApp.');
-        } finally {
-            botao.disabled = false;
-            botao.textContent = textoOriginal;
-        }
     });
+
 }

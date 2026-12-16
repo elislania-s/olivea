@@ -1,40 +1,49 @@
-/* =====================================================
-   FORMULÁRIO CONTATE-NOS
-===================================================== */
-
-const contactForm = document.getElementById("contactForm");
+// ===== FORMULÁRIO DE CONTATO → E-MAIL =====
+const contactForm = document.getElementById('contactForm');
 
 if (contactForm) {
+    contactForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
 
-    contactForm.addEventListener("submit", function(event) {
+        const botao = contactForm.querySelector('.contact-submit');
+        const textoOriginal = botao.textContent;
 
-        event.preventDefault();
+        botao.disabled = true;
+        botao.textContent = 'ENVIANDO...';
 
-        const nome = document.getElementById("nome").value.trim();
-        const email = document.getElementById("email").value.trim();
-        const whatsapp = document.getElementById("whatsapp").value.trim();
-        const mensagem = document.getElementById("mensagem").value.trim();
+        const dados = {
+            Nome: document.getElementById('nome').value,
+            Email: document.getElementById('email').value,
+            WhatsApp: document.getElementById('whatsapp').value,
+            Mensagem: document.getElementById('mensagem').value,
+            _subject: 'Nova mensagem pelo site Olivea',
+            _template: 'table',
+            _captcha: 'false',
+            _replyto: document.getElementById('email').value
+        };
 
-        const texto =
-`Olá, Olivea!
+        try {
+            const resposta = await fetch(
+                'https://formsubmit.co/ajax/contatobyolivea@gmail.com',
+                {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(dados)
+                }
+            );
 
-Nome: ${nome}
-Email: ${email}
-WhatsApp: ${whatsapp}
+            if (!resposta.ok) throw new Error('Falha no envio');
 
-Mensagem:
-${mensagem}`;
-
-        const numeroOlivea = "5571981437753";
-
-        const url =
-            "https://wa.me/" +
-            numeroOlivea +
-            "?text=" +
-            encodeURIComponent(texto);
-
-        window.open(url, "_blank");
-
+            alert('Mensagem enviada com sucesso! Em breve entraremos em contato.');
+            contactForm.reset();
+        } catch (erro) {
+            alert('Não foi possível enviar agora. Tente novamente ou fale conosco pelo WhatsApp.');
+        } finally {
+            botao.disabled = false;
+            botao.textContent = textoOriginal;
+        }
     });
-
 }

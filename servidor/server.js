@@ -26,6 +26,7 @@ const session = require("express-session");
 const { router: adminAuthRouter } = require("./admin-auth");
 const produtosRotas = require("./produtos-rotas");
 const freteRotas = require("./frete-rotas");
+const { calcularOpcoesFrete } = freteRotas;
 const supabase = require("./db");
 const { enviarEmailNovoPedido, enviarEmailConfirmacaoCliente } = require("./email");
 const { router: reservasRotas, limparItens, tokenValido } = require("./reservas-rotas");
@@ -312,29 +313,50 @@ app.post("/api/criar-checkout-infinitepay", async (req, res) => {
             price: Math.round(item.preco * 100)
         }));
 
-        // Subtotal só dos produtos (sem frete) — usado pra decidir
-        // se o frete é grátis.
+                // Subtotal só dos produtos (sem frete) — usado pra decidir
+        // se o cliente tem direito a frete grátis.
         const subtotalProdutos = itensInfinitePay.reduce(
             (soma, item) => soma + (item.price * item.quantity) / 100,
             0
         );
         const conviteValido = conviteConfere(req.body.convite);
         const freteGratisPorValor = subtotalProdutos >= 100;
-        const freteGratis = freteGratisPorValor || conviteValido;
-        // Marca no pedido quando o frete só foi grátis por causa do convite
-        // (aparece no email da loja: a postagem fica por sua conta).
-        const freteCortesia = conviteValido && !freteGratisPorValor;
+        const direitoFreteGratis = freteGratisPorValor || conviteValido;
 
-        // Frete vira mais um "item" na cobrança, pra entrar no
-        // mesmo pagamento (o cliente paga tudo de uma vez só).
-        // Acima de R$ 100 em produtos, o frete é grátis — o cliente
-        // só escolhe o tipo de envio (PAC/SEDEX/Mini Envios), mas
-        // não é cobrado por ele.
-        if (frete && frete.preco > 0 && !freteGratis) {
+        // O valor do frete NUNCA vem do navegador: o servidor consulta a
+        // SuperFrete de novo e usa o preço dele. Grátis só a opção mais
+        // barata; as outras são cobradas pelo valor cheio.
+        let freteCobrado = 0;
+        let freteGratis = false;
+        let freteCortesia = false;
+
+        if (frete) {
+            const opcoesServidor = await calcularOpcoesFrete(
+                itensRecebidos.map((i) => ({ id: i.id, quantidade: i.quantidade })),
+                String(cliente.cep).replace(/\D/g, "")
+            );
+
+            const escolhida = opcoesServidor.find((o) =>
+                o.servico === frete.servico && (o.nome || "") === (frete.nome || "")
+            );
+
+            if (!escolhida) {
+                throw new Error("Opção de frete inválida");
+            }
+
+            const menorPreco = Math.min(...opcoesServidor.map((o) => o.preco));
+
+            freteGratis = direitoFreteGratis && escolhida.preco === menorPreco;
+            freteCobrado = freteGratis ? 0 : escolhida.preco;
+            // Marca no pedido quando o frete só foi grátis por causa do convite
+            freteCortesia = freteGratis && conviteValido && !freteGratisPorValor;
+        }
+
+        if (freteCobrado > 0) {
             itensInfinitePay.push({
                 description: "Frete - " + (frete.servico || "Entrega"),
                 quantity: 1,
-                price: Math.round(Number(frete.preco) * 100)
+                price: Math.round(freteCobrado * 100)
             });
         }
 
@@ -363,7 +385,7 @@ app.post("/api/criar-checkout-infinitepay", async (req, res) => {
                     ? (frete.nome ? `${frete.servico} - ${frete.nome}` : frete.servico) +
                       (freteCortesia ? " (cortesia)" : "")
                     : null,
-                frete_valor: frete ? (freteGratis ? 0 : frete.preco) : null,
+                                frete_valor: frete ? freteCobrado : null,
                 status: "pendente"
             })
             .select()

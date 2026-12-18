@@ -266,7 +266,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     // Calcula o frete pra sacola inteira, pro CEP informado
-    async function calcularFrete(cepLimpo) {
+        async function calcularFrete(cepLimpo) {
         await conviteChecado;
 
         freteResultado.innerHTML = '<p class="checkout-frete-aviso">Calculando opções de frete...</p>';
@@ -287,15 +287,15 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
 
-            // Da mais barata pra mais cara: assim a primeira (já selecionada
-            // e somada no resumo) é sempre a de menor valor.
+            // Da mais barata pra mais cara: a primeira é a de menor valor.
             const opcoes = [...dadosFrete.opcoes].sort((a, b) => a.preco - b.preco);
+            const menorPreco = opcoes[0].preco;
 
-            // Frete grátis a partir de R$ 100 em produtos (sem contar o
-            // próprio frete) — o cliente ainda escolhe o TIPO de envio
-            // (PAC, SEDEX, Mini Envios), só que o valor cobrado é zero.
+            // Frete grátis (compra a partir de R$ 100 ou convite) vale só
+            // para a opção MAIS BARATA. As outras são cobradas por inteiro.
             const freteGratisPorValor = oliveaTotalSacola() >= 100;
-            const freteGratis = freteGratisPorValor || conviteValido;
+            const direitoFreteGratis = freteGratisPorValor || conviteValido;
+            const ehGratis = (opcao) => direitoFreteGratis && opcao.preco === menorPreco;
 
             freteResultado.innerHTML = opcoes.map((opcao, index) => `
                 <label class="frete-opcao" data-index="${index}">
@@ -303,14 +303,14 @@ document.addEventListener("DOMContentLoaded", () => {
                     <span class="nome-servico">${opcao.servico}${opcao.nome ? " - " + opcao.nome : ""}
                         ${opcao.prazoDias ? ` (até ${opcao.prazoDias} dias úteis)` : ""}
                     </span>
-                    <span class="preco-servico">${freteGratis ? "GRÁTIS" : "R$ " + opcao.preco.toFixed(2).replace(".", ",")}</span>
+                    <span class="preco-servico">${ehGratis(opcao) ? "GRÁTIS" : "R$ " + opcao.preco.toFixed(2).replace(".", ",")}</span>
                 </label>
-            `).join("") + (freteGratis
+            `).join("") + (direitoFreteGratis
                 ? '<p class="checkout-frete-aviso" style="margin-top:8px;">' +
                   (freteGratisPorValor
-                      ? "🎉 Frete grátis, sua compra passou de R$ 100!"
-                      : "🎁 Frete grátis — cortesia Olivea!") +
-                  "</p>"
+                      ? "🎉 Sua compra passou de R$ 100: frete grátis na opção mais barata!"
+                      : "🎁 Frete grátis na opção mais barata — cortesia Olivea!") +
+                  " Outras opções são cobradas normalmente.</p>"
                 : "");
 
             freteResultado.querySelectorAll(".frete-opcao").forEach((elemento, index) => {
@@ -321,13 +321,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
                     freteEscolhido = {
                         ...opcoes[index],
-                        preco: freteGratis ? 0 : opcoes[index].preco
+                        preco: ehGratis(opcoes[index]) ? 0 : opcoes[index].preco
                     };
                     atualizarResumo();
                 });
             });
 
-            // Já seleciona a opção mais barata (a primeira da lista) automaticamente
+            // Já seleciona a opção mais barata automaticamente
             freteResultado.querySelector(".frete-opcao")?.click();
 
         } catch (erro) {

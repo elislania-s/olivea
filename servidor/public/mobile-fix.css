@@ -1,0 +1,100 @@
+/* =====================================================
+   CORREÇÕES DE LARGURA NO CELULAR (todas as páginas)
+===================================================== */
+
+html, body {
+    max-width: 100%;
+}
+
+body {
+    overflow-x: clip;
+}
+
+img, svg, video {
+    max-width: 100%;
+}
+
+/* borboleta não pode alargar a página */
+.site-header {
+    overflow-x: clip;
+}
+
+/* ---------- MENU ---------- */
+@media (max-width: 900px) {
+
+    .main-nav {
+        max-width: 100%;
+        width: 100%;
+        justify-content: flex-start;   /* evita cortar o começo */
+        padding: 0 20px;
+    }
+
+    /* centraliza quando cabe, rola quando não cabe */
+    .main-nav a:first-child { margin-left: auto; }
+    .main-nav a:last-child  { margin-right: auto; }
+
+    /* sacola no canto de cima, fora da linha do menu */
+    .bag-link {
+        top: 26px;
+        transform: none;
+    }
+}
+
+/* ---------- RODAPÉ ---------- */
+.footer-content > * {
+    min-width: 0;
+}
+
+.footer-column p,
+.footer-link,
+.footer-subtitle {
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 1000px) {
+    .footer-content {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .footer-content {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .footer-column h3 {
+        font-size: 19px;
+    }
+
+    .footer-column p,
+    .footer-link {
+        font-size: 13px;
+    }
+
+    .footer-button {
+        font-size: 14px;
+        padding: 0 8px;
+    }
+}
+
+/* ---------- BENEFÍCIOS ---------- */
+@media (max-width: 900px) {
+    .benefits-section {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    .benefits-section {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .benefit-item h3 {
+        font-size: 18px;
+        overflow-wrap: anywhere;
+    }
+
+    .benefit-item p {
+        overflow-wrap: anywhere;
+    }
+}

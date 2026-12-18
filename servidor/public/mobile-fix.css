@@ -97,4 +97,48 @@ img, svg, video {
     .benefit-item p {
         overflow-wrap: anywhere;
     }
+
+    
+}
+
+/* ---------- PÁGINAS DE POLÍTICAS ---------- */
+
+.shipping-text h2 {
+    margin: 34px 0 12px;
+
+    font-family: "Cormorant Garamond", serif;
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.1;
+
+    color: #6B452C;
+}
+
+.shipping-text ul {
+    margin: 0 0 18px;
+    padding-left: 22px;
+}
+
+.shipping-text li {
+    margin-bottom: 8px;
+
+    font-family: "Montserrat", sans-serif;
+    font-size: inherit;
+    line-height: 1.6;
+
+    color: #3F3026;
+}
+
+.shipping-text a {
+    color: #3F3026;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+    .shipping-text h2 {
+        font-size: 22px;
+        margin-top: 28px;
+    }
 }
